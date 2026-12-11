@@ -648,32 +648,6 @@ body.side-hidden .side-column { display: none; }
 }
 
 
-/* 书架 */
-.shelf-desc { margin: 6px 0 18px; color: var(--text-soft); font-size: 12.5px; }
-.shelf-group { margin: 0 0 26px; }
-.shelf-title { font-size: 14px; font-weight: 600; color: var(--text); margin: 0 0 12px; }
-.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 18px 16px; }
-.book { display: block; text-decoration: none; color: inherit; position: relative; }
-.book-cover {
-  aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
-  background: var(--bg-soft); border: 1px solid var(--border);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, .10);
-  transition: transform .18s ease, box-shadow .18s ease;
-}
-.book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.book:hover .book-cover { transform: translateY(-4px); box-shadow: 0 14px 26px rgba(15, 23, 42, .16); }
-.book-title {
-  margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--text);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.book-meta { margin-top: 3px; font-size: 10.5px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.book.is-local .book-cover { filter: saturate(.75); }
-.book-badge {
-  position: absolute; top: 8px; left: 8px;
-  padding: 1px 6px; border-radius: 999px;
-  background: rgba(15, 23, 42, .72); color: #fff; font-size: 9.5px; letter-spacing: .04em;
-}
-
 
 /* 多篇模式：屏幕外的文章跳过渲染，长页面明显更快 */
 [data-reading-root][data-multi="1"] > .doc-stack > .doc {
@@ -783,7 +757,11 @@ body.side-hidden .side-tab { display: none; }
 .side-tab[hidden], .side-tab-restore[hidden] { display: none; }
 @media (max-width: 860px) {
   .side-tab { display: none; }
-  .side-tab-restore { display: flex; }
+  .side-tab-restore {
+    display: flex; top: auto; bottom: 96px; left: 8px;
+    width: 30px; height: 46px; border-radius: 0 10px 10px 0;
+    transform: none;
+  }
 }
 
 
@@ -821,6 +799,13 @@ body.side-hidden .side-tab { display: none; }
   white-space: nowrap; letter-spacing: .02em;
 }
 @media (max-width: 820px) { .brand-stats { display: none; } }
+.brand { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 560px) {
+  .brand { display: none; }
+  .topbar { gap: 5px; padding: 0 8px; }
+  .icon-btn, .home-btn { min-width: 34px; height: 34px; padding: 0 7px; }
+  .shelf-btn, .bank-btn, .note-btn { display: none; }
+}
 
 /* 侧栏把手浮在内容之上 */
 .side-tab, .side-tab-restore { z-index: 30; }
@@ -837,3 +822,9 @@ body.side-hidden .side-tab { display: none; }
 .music-panel[hidden] { display: none; }
 .music-panel .music-player { margin: 0; border: none; box-shadow: none; background: transparent; }
 .music-btn.is-open { color: var(--brand); border-color: var(--brand); }
+
+
+/* 手机端侧栏把手贴左下，避免挡住正文工具栏 */
+@media (max-width: 860px) {
+  .side-tab-restore { top: auto; bottom: 96px; left: 8px; transform: none; }
+}

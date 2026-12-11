@@ -70,40 +70,112 @@ def _load_cert_thumbs():
 
 CERT_THUMBS = {}
 
+# 当前 content/post 的顶层目录就是站点板块。这里给每个目录配标题、说明、主色和
+# 板块页的版式；目录改名后只要去掉序号仍然能通过 _slug_key 匹配上。
 SECTION_SPECS = [
     {
-        "slug": "01-个人知识体系的构建",
-        "title": "知识库",
-        "desc": "从计算机系统到应用开发的知识网络，按主题而非时间组织。",
-        "color": "#2563eb",
-        "layout": "skilltree",
-    },
-    {
-        "slug": "02-竞赛科研经历与复盘",
-        "title": "竞赛科研经历与复盘",
-        "desc": "每一次比赛与科研训练的时间线、复盘与题解。",
-        "color": "#7c3aed",
-        "layout": "timeline",
-    },
-    {
-        "slug": "03-成果展示",
-        "title": "成果展示",
-        "desc": "做过的项目与拿到的证书。",
+        "slug": "00-作品集",
+        "title": "作品集",
+        "desc": "做过的项目、拿到的证书与实践记录。",
         "color": "#0ea5b7",
         "layout": "gallery",
     },
     {
-        "slug": "书架",
+        "slug": "01-书架",
         "title": "书架",
-        "desc": "正在读的电子书，封面取 PDF 的第一页。",
+        "desc": "电子书、教材与阅读笔记；封面取 PDF 第一页。",
         "color": "#b45309",
         "layout": "shelf",
     },
     {
-        "slug": "题库",
+        "slug": "01-题库",
         "title": "题库",
-        "desc": "刷过的题目与课程作业，按语言和专题归档。",
+        "desc": "C/C++ 练习、OJ 题解与专题训练。",
         "color": "#db2777",
+        "layout": "cards",
+    },
+    {
+        "slug": "02-复盘与杂谈",
+        "title": "复盘与杂谈",
+        "desc": "竞赛复盘、随笔与跨学科阅读。",
+        "color": "#7c3aed",
+        "layout": "timeline",
+    },
+    {
+        "slug": "03-基于C++的数据结构与算法学习",
+        "title": "C++ 数据结构与算法",
+        "desc": "从语言基础到算法思想的 C++ 学习路线。",
+        "color": "#2563eb",
+        "layout": "skilltree",
+    },
+    {
+        "slug": "04-基于C语言的单片机学习",
+        "title": "C 语言与单片机",
+        "desc": "C 语言、单片机外设与嵌入式入门。",
+        "color": "#0e9f6e",
+        "layout": "cards",
+    },
+    {
+        "slug": "05-基于OpenHarmony的HARK3568HA",
+        "title": "OpenHarmony 与 HARK3568HA",
+        "desc": "OpenHarmony 系统、HARK3568HA 开发板与嵌入式实践。",
+        "color": "#0891b2",
+        "layout": "cards",
+    },
+    {
+        "slug": "06-通信协议",
+        "title": "通信协议",
+        "desc": "串口、I2C、SPI 与网络通信协议。",
+        "color": "#4f46e5",
+        "layout": "cards",
+    },
+    {
+        "slug": "07-数字电路",
+        "title": "数字电路",
+        "desc": "数电、模电与电路分析笔记。",
+        "color": "#c2410c",
+        "layout": "cards",
+    },
+    {
+        "slug": "08-编译原理",
+        "title": "编译原理",
+        "desc": "词法、语法、语义与编译流程。",
+        "color": "#9333ea",
+        "layout": "cards",
+    },
+    {
+        "slug": "09-网络安全",
+        "title": "网络安全",
+        "desc": "网络攻防、协议分析与安全实践。",
+        "color": "#dc2626",
+        "layout": "cards",
+    },
+    {
+        "slug": "10-数据库",
+        "title": "数据库",
+        "desc": "SQL、数据库系统与数据建模。",
+        "color": "#0d9488",
+        "layout": "cards",
+    },
+    {
+        "slug": "11-计算机网络",
+        "title": "计算机网络",
+        "desc": "网络分层、协议与抓包分析。",
+        "color": "#0284c7",
+        "layout": "cards",
+    },
+    {
+        "slug": "12-基于Android Studio的安卓应用开发",
+        "title": "Android 应用开发",
+        "desc": "Android Studio、界面与移动应用实践。",
+        "color": "#16a34a",
+        "layout": "cards",
+    },
+    {
+        "slug": "科研训练",
+        "title": "科研训练",
+        "desc": "科研方法、文献阅读与训练记录。",
+        "color": "#a16207",
         "layout": "cards",
     },
 ]
@@ -159,12 +231,25 @@ def build_nav_sections(sections, docs, child_dirs, dir_image_counts=None):
     return nav
 
 
-def section_for_category(cat):
-    first = cat.split(os.sep)[0]
+def _slug_key(name):
+    """去掉目录名前的数字序号，用于「01-书架」和「书架」这类改名兼容。"""
+    return re.sub(r"^\d+[-_\s]*", "", name)
+
+
+def spec_for_slug(name):
     for spec in SECTION_SPECS:
-        if spec["slug"] == first:
+        if spec["slug"] == name:
+            return spec
+    key = _slug_key(name)
+    for spec in SECTION_SPECS:
+        if _slug_key(spec["slug"]) == key:
             return spec
     return None
+
+
+def section_for_category(cat):
+    first = cat.split(os.sep)[0]
+    return spec_for_slug(first)
 
 
 def frontmatter_dict(text):
@@ -219,20 +304,31 @@ def folder_meta(rel):
 
 
 def build_sections(l1):
-    """顶层目录就是板块；板块下的子目录是分类。"""
+    """顶层目录就是板块；板块下的子目录是分类。
+
+    先按 SECTION_SPECS 的顺序匹配（允许目录改名后只保留序号），
+    再把没有配置过的目录按自然顺序补在后面，避免新增目录被吞掉。
+    """
     sections = []
     used = set()
     for spec in SECTION_SPECS:
-        if spec["slug"] in l1:
-            sections.append(dict(spec))
-            used.add(spec["slug"])
+        actual = spec["slug"] if spec["slug"] in l1 else None
+        if actual is None:
+            key = _slug_key(spec["slug"])
+            actual = next((name for name in l1 if _slug_key(name) == key), None)
+        if actual is None:
+            continue
+        item = dict(spec)
+        item["slug"] = actual
+        sections.append(item)
+        used.add(actual)
     for name in l1:
         if name in used or name.startswith(".") or name == "资料库":
             continue
         sections.append({
             "slug": name,
-            "title": name,
-            "desc": "其他内容。",
+            "title": _slug_key(name) or name,
+            "desc": "新的板块，等待补充简介。",
             "color": "#64748b",
         })
     for section in sections:
@@ -525,8 +621,11 @@ def load_music_playlist():
 
 
 def load_quotes():
-    """从阅读经历的《名人名言》里读取句子，每行格式：- 句子｜作者。"""
-    path = os.path.join(POST_DIR, "阅读经历", "书籍资料", "名人名言.md")
+    """从书架里的《名人名言》读取句子，每行格式：- 句子｜作者。"""
+    path = os.path.join(POST_DIR, published_section_slug("书架"), "名人名言.md")
+    if not os.path.isfile(path):
+        matches = glob.glob(os.path.join(POST_DIR, "**", "名人名言.md"), recursive=True)
+        path = matches[0] if matches else path
     quotes = []
     try:
         text = read_text(path)
@@ -1667,15 +1766,25 @@ def search_overlay_html():
 """
 
 
+def published_section_slug(name):
+    """把 书架 / 题库 这类旧板块名映射到当前带序号的目录（如 00-书架）。"""
+    if os.path.isdir(os.path.join(POST_DIR, name)):
+        return name
+    for entry in sorted(os.listdir(POST_DIR)):
+        if entry.endswith(name) and os.path.isdir(os.path.join(POST_DIR, entry)):
+            return entry
+    return name
+
+
 def page(out_dir, title, body, with_math=False, is_home=False, parent_href=None, side_extra="", show_nav=True):
     style_href = quote_url(rel_from(out_dir, os.path.join(ASSET_DIR, "style.css"))) + "?v=" + ASSET_VERSION
     script_src = quote_url(rel_from(out_dir, os.path.join(ASSET_DIR, "app.js"))) + "?v=" + ASSET_VERSION
     music_base = "/assets/music"
     home_href = "/"
     drawer_html = build_drawer(out_dir)
-    shelf_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "书架", "index.html")))
+    shelf_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, published_section_slug("书架"), "index.html")))
     note_href_top = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "写笔记", "index.html")))
-    bank_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "题库", "index.html")))
+    bank_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, published_section_slug("题库"), "index.html")))
     nav_sections = NAV_SECTIONS or []
     stats_html = ""
     if nav_sections:
@@ -1832,7 +1941,7 @@ def side_nav_for(out_dir):
     home_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "index.html")))
     library_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "资料库", "index.html")))
     note_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "写笔记", "index.html")))
-    shelf_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "书架", "index.html")))
+    shelf_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, published_section_slug("书架"), "index.html")))
     library_active = os.path.basename(out_dir.rstrip(os.sep)) == "资料库"
     note_active = os.path.basename(out_dir.rstrip(os.sep)) == "写笔记"
 
@@ -2337,16 +2446,21 @@ def build_section_page(section, l1, docs, dir_docs, child_dirs, dir_earliest, ou
     elif layout == "gallery":
         extra = build_gallery(section, docs, dir_docs, child_dirs, dir_earliest, out_dir, images or {})
     elif layout == "shelf":
-        extra = build_shelf_grid(out_dir)
+        notes_href = ""
         if direct:
-            href = rel_from(out_dir, os.path.join(SITE_DIR, section["slug"], "direct.html"))
-            extra += (
-                '<div class="shelf-notes"><a class="shelf-notes-link" href="%s">'
-                "书架里的 %d 篇读书笔记 →</a></div>" % (quote_url(href), len(direct))
-            )
+            notes_href = rel_from(out_dir, os.path.join(SITE_DIR, section["slug"], "direct.html"))
+        extra = build_shelf_grid(out_dir, notes_href, len(direct))
     else:
         extra = '<div class="cat-list section-cats" style="--section-color:%s">%s</div>' % (
             section["color"], "".join(items))
+
+    if not cats and not direct and layout not in ("shelf", "gallery", "timeline", "skilltree", "map"):
+        extra = (
+            '<div class="section-empty"><div class="section-empty-icon" aria-hidden="true">◇</div>'
+            '<h2>%s</h2><p>这个板块还没有内容。把 Markdown 放进 <code>content/post/%s</code>，'
+            '重新构建后就会出现在这里。</p></div>'
+            % (esc(section["title"]), esc(section["slug"]))
+        )
 
     total = len(docs_under(docs, section["slug"]))
     home_href = quote_url(rel_from(out_dir, os.path.join(SITE_DIR, "index.html")))
@@ -2357,49 +2471,408 @@ def build_section_page(section, l1, docs, dir_docs, child_dirs, dir_earliest, ou
     return page(out_dir, section["title"], body, parent_href=home_href, show_nav=layout != "skilltree")
 
 
-def build_shelf_grid(out_dir):
-    manifest_path = os.path.join(ROOT, "assets", "shelf", "manifest.json")
-    if not os.path.isfile(manifest_path):
-        return page(out_dir, "书架", '<div class="doc-body"><p>书架还是空的：先运行 <code>python tools/make_covers.py</code>。</p></div>')
+_SHELF_CACHE = None
 
-    books = json.loads(read_text(manifest_path))
-    groups = defaultdict(list)
+
+def _shelf_root():
+    return os.path.join(POST_DIR, published_section_slug("书架"))
+
+
+def _fmt_size(num):
+    if num >= 1024 ** 3:
+        return "%.1f GB" % (num / 1024 ** 3)
+    if num >= 1024 ** 2:
+        return "%.1f MB" % (num / 1024 ** 2)
+    return "%d KB" % max(1, round(num / 1024))
+
+
+def load_shelf_data():
+    """按真实目录扫描书架 PDF，再叠加 books.json 的人工信息。
+
+    只依赖 assets/shelf/books.json 和 covers.json，构建时不需要 Pillow、
+    Windows 运行时或任何外部命令；新增 PDF 没来得及做封面时自动用文字封面。
+    """
+    global _SHELF_CACHE
+    if _SHELF_CACHE is not None:
+        return _SHELF_CACHE
+
+    root = _shelf_root()
+    config = {}
+    covers = {}
+    config_path = os.path.join(ROOT, "assets", "shelf", "books.json")
+    covers_path = os.path.join(ROOT, "assets", "shelf", "covers.json")
+    if os.path.isfile(config_path):
+        try:
+            config = json.loads(read_text(config_path))
+        except (OSError, ValueError):
+            config = {}
+    if os.path.isfile(covers_path):
+        try:
+            covers = json.loads(read_text(covers_path))
+        except (OSError, ValueError):
+            covers = {}
+
+    meta_books = config.get("books") or {}
+    category_specs = config.get("categories") or []
+    category_order = {}
+    category_color = {}
+    category_desc = {}
+    for i, cat in enumerate(category_specs):
+        name = cat.get("name")
+        if not name:
+            continue
+        category_order[name] = i
+        category_color[name] = cat.get("color") or "#b45309"
+        category_desc[name] = cat.get("desc") or ""
+
+    palette = ["#2f5d8e", "#3f7d63", "#8a5a2b", "#6d5ae0", "#b45309",
+               "#0e7490", "#0f766e", "#9a3412", "#7c3aed", "#c2410c"]
+    books = []
+    # 书目来源 = 实际存在的 PDF + books.json 里登记过的书 + covers.json 里生成过封面的书。
+    # 这样 GitHub Actions 只 checkout 仓库、没有本地大 PDF 时，书架仍然能显示完整书目，
+    # 只是详情里标记为「仅本地」。
+    keys = set(meta_books) | set(covers)
+    if os.path.isdir(root):
+        for pth in glob.glob(os.path.join(root, "**", "*.pdf"), recursive=True):
+            keys.add(os.path.relpath(pth, root).replace(os.sep, "/"))
+
+    for rel in sorted(keys, key=natural_key):
+        path = os.path.join(root, rel.replace("/", os.sep))
+        available = os.path.isfile(path)
+        if not available and rel not in covers:
+            continue
+        meta = meta_books.get(rel) or {}
+        digest = hashlib.md5(rel.encode("utf-8")).hexdigest()[:10]
+        title = meta.get("title") or os.path.splitext(os.path.basename(rel))[0]
+        folder = os.path.dirname(rel).replace(os.sep, "/")
+        category = meta.get("category") or (folder.split("/")[0] if folder else "未分类")
+        cover_info = covers.get(rel) or {}
+        if available:
+            try:
+                size = os.path.getsize(path)
+                added = int(os.path.getmtime(path))
+            except OSError:
+                size = 0
+                added = 0
+        else:
+            try:
+                size = int(cover_info.get("size") or meta.get("size") or 0)
+            except (TypeError, ValueError):
+                size = 0
+            try:
+                added = int(cover_info.get("added") or meta.get("added") or 0)
+            except (TypeError, ValueError):
+                added = 0
+        cover = cover_info.get("cover") or ""
+        if cover and not os.path.isfile(os.path.join(ROOT, "assets", "shelf", cover)):
+            cover = ""
+        pages = cover_info.get("pages")
+        if pages is None:
+            pages = meta.get("pages")
+        try:
+            pages = int(pages) if pages else None
+        except (TypeError, ValueError):
+            pages = None
+        color = meta.get("color") or category_color.get(category) or palette[
+            int(digest[:6], 16) % len(palette)
+        ]
+        tags = meta.get("tags") or []
+        if isinstance(tags, str):
+            tags = [t.strip() for t in re.split(r"[,，]", tags) if t.strip()]
+        author = meta.get("author") or ""
+        desc = meta.get("desc") or (
+            "收录于「%s」的本地藏书%s。" % (category, "，共 %d 页" % pages if pages else "")
+        )
+        seed = int(digest[:8], 16)
+        try:
+            post_rel = os.path.relpath(path, POST_DIR)
+        except ValueError:
+            post_rel = rel
+        books.append({
+            "id": "book-" + digest,
+            "rel": rel,
+            "path": post_rel.replace(os.sep, "/"),
+            "title": title,
+            "author": author,
+            "category": category,
+            "tags": [str(t) for t in tags],
+            "desc": desc,
+            "color": color,
+            "status": meta.get("status") or "在架",
+            "size": size,
+            "size_label": _fmt_size(size) if size else "本地",
+            "pages": pages,
+            "added": added,
+            "added_label": datetime.fromtimestamp(added).strftime("%Y-%m-%d") if added else "",
+            "cover": cover,
+            "cover_w": cover_info.get("w") or 300,
+            "cover_h": cover_info.get("h") or 424,
+            "available": available,
+            "online": bool(meta.get("online")) and available and size <= MAX_PDF_BYTES,
+            "spine_h": 188 + seed % 58,
+            "spine_w": 28 + (seed >> 7) % 14,
+            "search": " ".join([title, author, category, " ".join(str(t) for t in tags), rel]).lower(),
+        })
+
+    books.sort(key=lambda b: (category_order.get(b["category"], len(category_order)),
+                              natural_key(b["title"])))
+
+    grouped = defaultdict(list)
     for b in books:
-        parts = (b.get("folder") or "其他").split(" / ")
-        top = "书架" if "书架" in parts else parts[0]
-        groups[top].append(b)
+        grouped[b["category"]].append(b)
+    categories = []
+    for name in sorted(grouped, key=lambda n: (category_order.get(n, len(category_order)), natural_key(n))):
+        categories.append({
+            "name": name,
+            "color": category_color.get(name) or grouped[name][0]["color"] or "#b45309",
+            "desc": category_desc.get(name) or "",
+            "count": len(grouped[name]),
+        })
 
-    sections = []
-    for top in sorted(groups):
-        cards = []
-        for b in groups[top]:
-            cover = rel_from(out_dir, os.path.join(ASSET_DIR, "shelf", b["cover"]))
-            inner = (
-                '<div class="book-cover"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async"></div>'
-                '<div class="book-title">%s</div>'
-                '<div class="book-meta">%s · %.1f MB</div>'
-                % (quote_url(cover), esc(b["title"]), b.get("w", 300), b.get("h", 400), esc(b["title"]), esc(b.get("folder", "")), b.get("size", 0))
-            )
-            if b.get("online"):
-                href = rel_from(out_dir, os.path.join(SITE_DIR, copy_pdf(b["rel"])))
-                cards.append(
-                    '<a class="book" href="%s" target="_blank" rel="noopener" title="%s">%s</a>'
-                    % (quote_url(href), esc(b["title"]), inner)
-                )
-            else:
-                cards.append(
-                    '<div class="book is-local" title="%s">%s<span class="book-badge">仅本地</span></div>'
-                    % (esc(b["title"]), inner)
-                )
-        sections.append(
-            '<section class="shelf-group"><h2 class="shelf-title">%s</h2>'
-            '<div class="shelf-grid">%s</div></section>' % (esc(top), "".join(cards))
+    _SHELF_CACHE = {
+        "books": books,
+        "categories": categories,
+        "root": root,
+        "total_size": sum(b["size"] for b in books),
+    }
+    return _SHELF_CACHE
+
+
+def _shelf_cover_html(out_dir, book, extra_class=""):
+    cls = "book-cover" + (" " + extra_class if extra_class else "")
+    if book.get("cover"):
+        src = quote_url(rel_from(out_dir, os.path.join(ASSET_DIR, "shelf", book["cover"])))
+        return (
+            '<span class="%s"><img src="%s" alt="" width="%d" height="%d" '
+            'loading="lazy" decoding="async"></span>'
+            % (cls, src, book.get("cover_w", 300), book.get("cover_h", 424))
+        )
+    return (
+        '<span class="%s is-fallback" style="--book-color:%s">'
+        '<span class="fallback-title">%s</span><span class="fallback-author">%s</span></span>'
+        % (cls, esc(book["color"]), esc(book["title"]), esc(book.get("author") or "本地藏书"))
+    )
+
+
+def build_shelf_grid(out_dir, notes_href="", notes_count=0):
+    data = load_shelf_data()
+    books = data["books"]
+    categories = data["categories"]
+    if not books:
+        return (
+            '<div class="shelf-empty-page"><div class="shelf-empty-icon" aria-hidden="true">▤</div>'
+            '<h1>书架还是空的</h1>'
+            '<p>把 PDF 放进 <code>content/post/%s</code>，再运行 '
+            '<code>python tools/make_covers.py</code> 生成封面。</p></div>'
+            % esc(os.path.basename(data["root"]) or "01-书架")
         )
 
-    return (
-        '<p class="shelf-desc">共 %d 本书，封面取 PDF 的第一页；点封面打开 PDF，“仅本地”表示体积太大没有上传。</p>'
-        "%s"
-    ) % (len(books), "".join(sections))
+    total = len(books)
+    total_pages = sum(int(b.get("pages") or 0) for b in books)
+    stats = (
+        '<span><b>%d</b> 本藏书</span><span><b>%d</b> 个分类</span>'
+        '<span><b>%s</b> 总体积</span><span><b>%s</b> 页资料</span>'
+        % (total, len(categories), _fmt_size(data["total_size"]), format(total_pages, ","))
+    )
+
+    cat_buttons = [
+        '<button type="button" class="shelf-chip is-active" data-shelf-filter="all" aria-pressed="true">'
+        '全部<span>%d</span></button>' % total
+    ]
+    for cat in categories:
+        cat_buttons.append(
+            '<button type="button" class="shelf-chip" data-shelf-filter="%s" aria-pressed="false">'
+            '%s<span>%d</span></button>'
+            % (esc(cat["name"]), esc(cat["name"]), cat["count"])
+        )
+    cat_buttons.append(
+        '<button type="button" class="shelf-chip shelf-chip-fav" data-shelf-filter="fav" aria-pressed="false">'
+        '★ 收藏<span data-shelf-fav-count>0</span></button>'
+    )
+
+    rows = []
+    for cat in categories:
+        books_html = []
+        for book in [b for b in books if b["category"] == cat["name"]]:
+            peek = _shelf_cover_html(out_dir, book, "book-peek-cover")
+            card = _shelf_cover_html(out_dir, book, "book-card-cover")
+            tags = "".join('<span class="book-tag">%s</span>' % esc(t) for t in book["tags"][:3])
+            pages = ("%d 页" % book["pages"]) if book.get("pages") else "—"
+            books_html.append(
+                '<button type="button" class="shelf-book" data-book="%s" data-cat="%s" '
+                'data-search="%s" data-size="%d" data-added="%d" data-fav="0" '
+                'style="--book-w:%dpx;--book-h:%dpx;--book-color:%s" '
+                'title="%s" aria-label="查看《%s》，%s">'
+                '<span class="book-spine" aria-hidden="true">'
+                '<span class="book-spine-band"></span>'
+                '<span class="book-spine-text"><span class="book-spine-title">%s</span>'
+                '<span class="book-spine-author">%s</span></span></span>'
+                '<span class="book-peek" aria-hidden="true">%s'
+                '<span class="book-peek-status">%s</span></span>'
+                '<span class="book-card">%s<span class="book-card-body">'
+                '<span class="book-card-title">%s</span>'
+                '<span class="book-card-author">%s</span>'
+                '<span class="book-card-meta">%s · %s · %s</span>'
+                '<span class="book-card-tags">%s</span>'
+                '</span></span></button>'
+                % (
+                    book["id"], esc(book["category"]), esc(book["search"]),
+                    book["size"], book["added"], book["spine_w"], book["spine_h"],
+                    esc(book["color"]), esc(book["title"]), esc(book["title"]),
+                    esc(book.get("author") or "本地藏书"),
+                    esc(book["title"]), esc((book.get("author") or "")[:18]),
+                    peek, esc(book["status"]), card, esc(book["title"]),
+                    esc(book.get("author") or "未署名"), esc(book["category"]),
+                    esc(book["size_label"]), esc(pages), tags,
+                )
+            )
+        rows.append(
+            '<section class="shelf-row" data-shelf-row data-cat="%s">'
+            '<header class="shelf-row-head"><span class="shelf-row-dot" style="background:%s"></span>'
+            '<h2>%s</h2><span class="shelf-row-count">%d 本</span>%s</header>'
+            '<div class="bookcase"><div class="bookcase-back" aria-hidden="true"></div>'
+            '<div class="bookcase-books">%s</div>'
+            '<div class="bookcase-plank" aria-hidden="true"></div></div></section>'
+            % (
+                esc(cat["name"]), esc(cat["color"]), esc(cat["name"]), cat["count"],
+                ('<p class="shelf-row-desc">%s</p>' % esc(cat["desc"])) if cat.get("desc") else "",
+                "".join(books_html),
+            )
+        )
+
+    notes_html = ""
+    if notes_count and notes_href:
+        notes_html = (
+            '<a class="shelf-notes-link" href="%s">书架随记 · %d 篇读书笔记 →</a>'
+            % (quote_url(notes_href), notes_count)
+        )
+
+    for b in books:
+        b["pdf_url"] = ""
+        if b.get("online"):
+            b["pdf_url"] = quote_url(
+                rel_from(out_dir, os.path.join(SITE_DIR, copy_pdf(b["path"])))
+            )
+
+    payload = {
+        "books": [
+            {
+                "id": b["id"], "title": b["title"], "author": b.get("author") or "",
+                "category": b["category"], "tags": b["tags"], "desc": b["desc"],
+                "status": b["status"], "size": b["size"], "sizeLabel": b["size_label"],
+                "pages": b.get("pages"), "addedLabel": b.get("added_label") or "",
+                "rel": b["rel"], "path": b["path"], "cover": b.get("cover") or "",
+                "coverW": b.get("cover_w", 300), "coverH": b.get("cover_h", 424),
+                "online": bool(b.get("online")), "available": bool(b.get("available")),
+                "pdfUrl": b.get("pdf_url") or "", "color": b["color"],
+            }
+            for b in books
+        ],
+        "notesHref": notes_href or "",
+        "notesCount": notes_count,
+    }
+    payload_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+    return f"""
+<div class="shelf-page" data-shelf data-view="shelf">
+  <header class="shelf-hero">
+    <div class="shelf-hero-copy">
+      <div class="shelf-kicker">LIBRARY · 01</div>
+      <h1>书架</h1>
+      <p class="shelf-lede">书脊按分类立在木架上：悬停会抽出封面，点击可以看书目信息。封面取 PDF 第一页，阅读笔记单独归档。</p>
+      <div class="shelf-stats">{stats}</div>
+      {notes_html}
+    </div>
+    <div class="shelf-hero-art" aria-hidden="true">
+      <span class="hero-book hero-book-1"></span>
+      <span class="hero-book hero-book-2"></span>
+      <span class="hero-book hero-book-3"></span>
+      <span class="hero-shelf"></span>
+    </div>
+  </header>
+
+  <div class="shelf-toolbar">
+    <label class="shelf-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" data-shelf-search placeholder="搜书名、作者或标签…" aria-label="搜索书架" autocomplete="off">
+      <button type="button" class="shelf-search-clear" data-shelf-clear aria-label="清空搜索" hidden>&times;</button>
+    </label>
+    <div class="shelf-tools">
+      <label class="shelf-sort"><span>排序</span>
+        <select data-shelf-sort aria-label="书架排序">
+          <option value="category">分类顺序</option>
+          <option value="title">书名</option>
+          <option value="size">体积</option>
+          <option value="added">最近加入</option>
+        </select>
+      </label>
+      <div class="shelf-view" role="group" aria-label="显示方式">
+        <button type="button" data-shelf-view="shelf" class="is-active" aria-pressed="true">▥ 书架</button>
+        <button type="button" data-shelf-view="grid" aria-pressed="false">▦ 封面</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="shelf-filters" role="group" aria-label="按分类筛选">
+    {''.join(cat_buttons)}
+  </div>
+  <div class="shelf-result" aria-live="polite">
+    <span>显示 <b data-shelf-visible>{total}</b> / {total} 本</span>
+    <span data-shelf-query-label>全部分类</span>
+  </div>
+
+  <div class="shelf-rows" data-shelf-rows>
+    {''.join(rows)}
+  </div>
+
+  <div class="shelf-empty" data-shelf-empty hidden>
+    <div class="shelf-empty-icon" aria-hidden="true">⌕</div>
+    <p>没有找到匹配的书。</p>
+    <button type="button" data-shelf-reset>清除筛选</button>
+  </div>
+
+  <noscript><p class="shelf-noscript">书架可以正常浏览；搜索、筛选和详情面板需要 JavaScript。</p></noscript>
+
+  <dialog class="shelf-dialog" data-shelf-dialog aria-labelledby="shelfDialogTitle">
+    <form method="dialog" class="shelf-dialog-close-form">
+      <button class="shelf-dialog-close" value="close" aria-label="关闭书目详情">&times;</button>
+    </form>
+    <div class="shelf-dialog-grid">
+      <div class="shelf-dialog-visual">
+        <div class="shelf-dialog-cover" data-shelf-d-cover></div>
+        <span class="shelf-dialog-status" data-shelf-d-status></span>
+      </div>
+      <div class="shelf-dialog-main">
+        <div class="shelf-dialog-kicker" data-shelf-d-cat></div>
+        <h2 id="shelfDialogTitle" data-shelf-d-title></h2>
+        <p class="shelf-dialog-author" data-shelf-d-author></p>
+        <p class="shelf-dialog-desc" data-shelf-d-desc></p>
+        <div class="shelf-dialog-tags" data-shelf-d-tags></div>
+        <dl class="shelf-dialog-meta">
+          <div><dt>页数</dt><dd data-shelf-d-pages></dd></div>
+          <div><dt>体积</dt><dd data-shelf-d-size></dd></div>
+          <div><dt>加入</dt><dd data-shelf-d-added></dd></div>
+          <div><dt>位置</dt><dd data-shelf-d-rel></dd></div>
+        </dl>
+        <div class="shelf-dialog-actions">
+          <button type="button" class="shelf-action shelf-action-fav" data-shelf-fav>☆ 收藏</button>
+          <a class="shelf-action shelf-action-primary" data-shelf-d-pdf target="_blank" rel="noopener">打开 PDF</a>
+          <a class="shelf-action" data-shelf-notes>读书笔记</a>
+          <button type="button" class="shelf-action" data-shelf-copy>复制路径</button>
+        </div>
+        <p class="shelf-dialog-hint" data-shelf-d-hint></p>
+      </div>
+    </div>
+    <div class="shelf-dialog-nav">
+      <button type="button" data-shelf-prev>← 上一本</button>
+      <span data-shelf-position></span>
+      <button type="button" data-shelf-next>下一本 →</button>
+    </div>
+  </dialog>
+
+  <script type="application/json" class="shelf-data">{payload_json}</script>
+</div>
+"""
 
 
 def build_bank_page(docs, child_dirs, out_dir):
@@ -2646,8 +3119,8 @@ def folder_wall(rel, out_dir):
             '<div class="cert-wall">%s</div>' % (esc(title), len(items), "".join(items)))
 
 
-def build_reading_page(d, docs, dir_docs, child_dirs, images, out_dir, doc_list=None, parent_href=None):
-    name = os.path.basename(d) if d else "全部文章"
+def build_reading_page(d, docs, dir_docs, child_dirs, images, out_dir, doc_list=None, parent_href=None, display_name=None):
+    name = display_name or (os.path.basename(d) if d else "全部文章")
     if doc_list is None:
         doc_list = docs_under(docs, d)
     if not doc_list and d:
@@ -2697,6 +3170,15 @@ def main():
     CERT_THUMBS = _load_cert_thumbs()
     docs, images, dir_earliest, image_dirs, dir_image_counts = scan()
     dir_docs, child_dirs = build_tree(docs, image_dirs)
+    # 顶层目录即使暂时没有文章也算一个板块：让侧栏与「当前目录」保持一致，
+    # 空板块会生成一个提示页，而不是从导航里消失。
+    for entry in sorted(os.listdir(POST_DIR), key=natural_key):
+        if (entry.startswith(".") or entry in SKIP_DIRS
+                or not os.path.isdir(os.path.join(POST_DIR, entry))):
+            continue
+        if entry not in child_dirs[""]:
+            child_dirs[""].append(entry)
+    child_dirs[""].sort(key=lambda r: natural_key(os.path.basename(r)))
     global CHILD_DIRS
     CHILD_DIRS = child_dirs
 
@@ -2706,6 +3188,10 @@ def main():
     os.makedirs(SITE_DIR, exist_ok=True)
     os.makedirs(ASSET_DIR, exist_ok=True)
     os.makedirs(RES_DIR, exist_ok=True)
+    # 资料库页面已下线；PDF 只有书架里显式标记 "online": true 的书才复制。
+    # 先清掉旧构建留下的 PDF，避免本地预览把仅本地藏书带进站点。
+    if os.path.isdir(PDF_DIR):
+        force_rmtree(PDF_DIR)
     write_text(os.path.join(SITE_DIR, ".nojekyll"), "")
     write_text(os.path.join(SITE_DIR, "robots.txt"), ROBOTS_TXT)
 
@@ -2727,6 +3213,8 @@ def main():
     quotes_js = read_text(os.path.join(SRC_DIR, "quotes.js"))
     satellite_js = read_text(os.path.join(SRC_DIR, "satellite.js"))
     skilltree_css = read_text(os.path.join(SRC_DIR, "skilltree.css"))
+    shelf_css = read_text(os.path.join(SRC_DIR, "shelf.css"))
+    shelf_js = read_text(os.path.join(SRC_DIR, "shelf.js"))
     nav_sync_js = read_text(os.path.join(SRC_DIR, "nav-sync.js"))
     sidebar_js = read_text(os.path.join(SRC_DIR, "sidebar.js"))
     anti_crawler_js = read_text(os.path.join(SRC_DIR, "anti-crawler.js"))
@@ -2737,8 +3225,8 @@ def main():
             code_css = HtmlFormatter(style=BlogCodeStyle).get_style_defs(".doc-body pre.code")
         except Exception:
             code_css = ""
-    style_text = CSS + "\n" + calendar_css + "\n" + search_css + "\n" + reading_css + "\n" + media_css + "\n" + music_css + "\n" + note_css + "\n" + agent_css + "\n" + skilltree_css + "\n" + code_css
-    app_text = JS + "\n" + calendar_js + "\n" + search_js + "\n" + reading_mode_js + "\n" + media_js + "\n" + music_js + "\n" + quotes_js + "\n" + satellite_js + "\n" + nav_sync_js + "\n" + sidebar_js + "\n" + note_js + "\n" + brightness_js + "\n" + agent_js + "\n" + anti_crawler_js + "\n" + spa_js
+    style_text = CSS + "\n" + calendar_css + "\n" + search_css + "\n" + reading_css + "\n" + media_css + "\n" + music_css + "\n" + note_css + "\n" + agent_css + "\n" + skilltree_css + "\n" + shelf_css + "\n" + code_css
+    app_text = JS + "\n" + calendar_js + "\n" + search_js + "\n" + reading_mode_js + "\n" + media_js + "\n" + music_js + "\n" + quotes_js + "\n" + satellite_js + "\n" + shelf_js + "\n" + nav_sync_js + "\n" + sidebar_js + "\n" + note_js + "\n" + brightness_js + "\n" + agent_js + "\n" + anti_crawler_js + "\n" + spa_js
     write_text(os.path.join(ASSET_DIR, "style.css"), style_text)
     write_text(os.path.join(ASSET_DIR, "app.js"), app_text)
 
@@ -2839,11 +3327,12 @@ def main():
                 html = build_reading_page(slug, docs, dir_docs, child_dirs, images, section_out, doc_list=direct, parent_href=parent)
                 write_text(os.path.join(section_out, "direct.html"), html)
                 page_count += 1
-            elif not custom:
+            elif direct:
                 for rel in docs_under(docs, slug):
                     doc_page_urls[rel] = quote_url(os.path.join(slug, "index.html"))
                 parent = quote_url(rel_from(section_out, home_index))
-                html = build_reading_page(slug, docs, dir_docs, child_dirs, images, section_out, parent_href=parent)
+                html = build_reading_page(slug, docs, dir_docs, child_dirs, images, section_out,
+                                          parent_href=parent, display_name=section["title"])
                 write_text(os.path.join(section_out, "index.html"), html)
                 page_count += 1
 
@@ -2851,13 +3340,7 @@ def main():
     home_html = build_home(docs, dir_docs, child_dirs, dir_earliest, SITE_DIR)
     write_text(os.path.join(SITE_DIR, "index.html"), home_html)
 
-    pdfs = collect_pdfs()
-    if os.path.isdir(PDF_DIR):
-        force_rmtree(PDF_DIR)
-    for pdf in pdfs:
-        if pdf.get("available", True):
-            pdf["path"] = copy_pdf(pdf["rel"])
-    library_out = os.path.join(SITE_DIR, "资料库")  # 已下线：不再生成资料库页面
+
 
     cert_src = os.path.join(ROOT, "assets", "certs")
     if os.path.isdir(cert_src):
@@ -2907,7 +3390,8 @@ def main():
     write_text(search_path, json.dumps(search_index, ensure_ascii=False, separators=(",", ":")))
 
     img_count = sum(len(fs) for _, _, fs in os.walk(RES_DIR))
-    print(f"[完成] 生成 {page_count} 个页面, 复制 {img_count} 张图片 -> {SITE_DIR}")
+    actual_pages = sum(1 for _ in glob.iglob(os.path.join(SITE_DIR, "**", "*.html"), recursive=True))
+    print(f"[完成] 生成 {actual_pages} 个页面, 复制 {img_count} 张图片 -> {SITE_DIR}")
     print(f"[搜索] 索引 {len(search_index)} 篇文章, {os.path.getsize(search_path) / 1024:.0f} KB")
 
 

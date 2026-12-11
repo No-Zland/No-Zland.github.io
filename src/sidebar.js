@@ -3,12 +3,14 @@
   'use strict';
   var KEY = 'blog-side-hidden.v2';
 
-  function apply(hidden) {
+  function apply(hidden, persist) {
     document.body.classList.toggle('side-hidden', hidden);
     var restores = document.querySelectorAll('.side-tab-restore');
     for (var i = 0; i < restores.length; i++) restores[i].hidden = !hidden;
 
-    try { localStorage.setItem(KEY, hidden ? '1' : '0'); } catch (e) {}
+    if (persist !== false) {
+      try { localStorage.setItem(KEY, hidden ? '1' : '0'); } catch (e) {}
+    }
   }
 
   function placeTab() {
@@ -24,8 +26,10 @@
     window.addEventListener('load', placeTab);
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) {}
-    // 默认展开：只有手动收起过才记成收起
-    apply(saved === '1');
+    // 桌面默认展开；窄屏默认收起，避免侧栏把正文推到首屏以下。
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 860px)').matches;
+    var autoHide = saved === null && narrow;
+    apply(autoHide || saved === '1', !autoHide);
     placeTab();
     var buttons = document.querySelectorAll('[data-side-toggle]');
     for (var i = 0; i < buttons.length; i++) {

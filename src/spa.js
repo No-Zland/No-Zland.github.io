@@ -127,6 +127,7 @@
     if (window.BlogQuotes) window.BlogQuotes.init();
     if (window.BlogNoteEditor) window.BlogNoteEditor.init();
     if (window.BlogSatellite) window.BlogSatellite.init();
+    if (window.BlogShelf) window.BlogShelf.init();
     if (window.BlogNavSync) window.BlogNavSync.init();
     if (window.BlogSidebar) window.BlogSidebar.init();
     typesetMath(doc);

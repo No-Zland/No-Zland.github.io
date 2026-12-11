@@ -1,0 +1,12 @@
+{
+  "server": "192.168.1.100",
+  "port": 10061,
+  "token": "",
+  "fps": 15,
+  "quality": 75,
+  "scale_width": 1280,
+  "monitor": -1,
+  "region": null,
+  "headless": false,
+  "name": ""
+}

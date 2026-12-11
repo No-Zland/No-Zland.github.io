@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 LOG_PATH = os.path.join(ROOT, "autopublish.log")
 
 # 只盯这些地方；site/ 是构建产物，盯了会自己触发自己
-WATCH_DIRS = [os.path.join(ROOT, "content", "post"), os.path.join(ROOT, "src"), os.path.join(ROOT, "layouts")]
+WATCH_DIRS = [os.path.join(ROOT, "content", "post"), os.path.join(ROOT, "src"), os.path.join(ROOT, "layouts"), os.path.join(ROOT, "assets", "shelf")]
 WATCH_FILES = [os.path.join(ROOT, "build_blog.py"), os.path.join(ROOT, "hugo.toml"), os.path.join(ROOT, "requirements.txt")]
 
 SKIP_DIRS = {".git", "site", "public", "resources", "node_modules", "__pycache__", ".obsidian", ".venv", "venv"}

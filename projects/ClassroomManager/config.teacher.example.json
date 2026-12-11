@@ -1,0 +1,6 @@
+{
+  "port": 10062,
+  "bind": "0.0.0.0",
+  "token": "CHANGE-ME",
+  "audit_log": "teacher-audit.log"
+}

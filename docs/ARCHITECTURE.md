@@ -36,17 +36,39 @@ build_blog.py  ──读取 src/*.css / src/*.js──▶  site/
             └─ 阅读页（一篇文章一页；左侧目录 + 上一篇/下一篇）
 ```
 
-板块是 **`content/post` 的顶层物理目录**，板块下的子目录就是分类；例如 `content/post/02-竞赛科研经历与复盘/202609 高教社杯.../`、`content/post/01-个人知识体系的构建/编程原理/数字电路/`。顶层只有 `00-导航`（MOC/模板，进 `SKIP_DIRS` 不发布）和几个发布用的板块目录：`01-个人知识体系的构建`（对外显示为「知识库」）、`02-竞赛科研经历与复盘`、`03-成果展示`、`书架`、`题库`。`build_blog.py` 的 `SECTION_SPECS` 只负责板块标题、描述、颜色和板块页的展示结构（`layout`：`skilltree` / `timeline` / `gallery` / `shelf` / `cards` / `map`）：
+板块是 **`content/post` 的顶层物理目录**，板块下的子目录就是分类。当前 15 个发布板块：
+
+| 目录 | 对外标题 | 版式 |
+| --- | --- | --- |
+| `00-作品集` | 作品集 | `gallery` |
+| `01-书架` | 书架 | `shelf` |
+| `01-题库` | 题库 | `cards` |
+| `02-复盘与杂谈` | 复盘与杂谈 | `timeline` |
+| `03-基于C++的数据结构与算法学习` | C++ 数据结构与算法 | `skilltree` |
+| `04-基于C语言的单片机学习` | C 语言与单片机 | `cards` |
+| `05-基于OpenHarmony的HARK3568HA` | OpenHarmony 与 HARK3568HA | `cards` |
+| `06-通信协议` | 通信协议 | `cards` |
+| `07-数字电路` | 数字电路 | `cards` |
+| `08-编译原理` | 编译原理 | `cards` |
+| `09-网络安全` | 网络安全 | `cards` |
+| `10-数据库` | 数据库 | `cards` |
+| `11-计算机网络` | 计算机网络 | `cards` |
+| `12-基于Android Studio的安卓应用开发` | Android 应用开发 | `cards` |
+| `科研训练` | 科研训练 | `cards` |
+
+`00-导航`（MOC/模板）进 `SKIP_DIRS` 不发布。`build_blog.py` 的 `SECTION_SPECS` 只负责标题、描述、颜色和板块页版式（`skilltree` / `timeline` / `gallery` / `shelf` / `cards` / `map`）：
 
 ```python
 {
-    "slug": "01-个人知识体系的构建",   # 目录名不变，标题对外显示为「知识库」
-    "title": "知识库",
+    "slug": "03-基于C++的数据结构与算法学习",
+    "title": "C++ 数据结构与算法",
     "desc": "...",
     "color": "#2563eb",
     "layout": "skilltree",
 }
 ```
+
+匹配时会先用完整目录名，再用 `_slug_key()` 去掉数字序号后比较，所以目录从 `03-xxx` 改名成 `xxx` 仍能对上。顶层目录即使暂时没有文章也会保留在侧栏，并生成一个「还没有内容」的提示页。
 
 新增板块时在 `content/post` 建顶层目录并同步 `SECTION_SPECS`；新增分类时直接在板块目录下建子目录。板块下没有分类时，板块首页本身就是阅读页。
 
@@ -58,6 +80,16 @@ build_blog.py  ──读取 src/*.css / src/*.js──▶  site/
 - 左侧「文章」卡片是独立的上一篇/下一篇组件，使用 `⏮` / `⏭` 符号。
 - 打开带 `#doc-...` 的链接（例如搜索结果）会直接定位到对应文章。
 - 目录、文章列表、翻页、音乐播放器、层级导航都是独立卡片，堆叠在 `.side-column` 中。
+
+## 书架
+
+- 数据源分两层：`content/post/01-书架/**/*.pdf` 是真实藏书；`assets/shelf/books.json` 保存人工标题、作者、分类、标签、简介、颜色和阅读状态。
+- `tools/make_covers.py` 在 Windows 上调用 `Windows.Data.Pdf` 渲染 PDF 第一页，压缩成 `assets/shelf/covers/<hash>.webp`，并把尺寸与页数写进 `assets/shelf/covers.json`。
+- `build_blog.py` 的 `load_shelf_data()` 每次构建时扫描 PDF 目录并合并上面两个 JSON；新增 PDF 没来得及做封面时自动退化为 CSS 文字封面，CI 不需要 Pillow 或 PowerShell。
+- PDF 没有随仓库上传时（例如 GitHub Actions），仍然用 `books.json` 的元数据和 `covers.json` 的尺寸/页数渲染完整书架，详情里标记为「仅本地」；`available` 字段区分本机是否有原文件。
+- `src/shelf.css` 负责木架、CSS 3D 书脊、悬停抽封面、封面墙和详情弹层；`src/shelf.js` 负责搜索、分类筛选、排序、收藏、书架/封面切换、`#book-<id>` 深链和软导航后的重新初始化。
+- 收藏与视图偏好只保存在 localStorage（`shelf:favorites` / `shelf:view`）；PDF 默认只在本地仓库，详情里提供复制路径，不上传大文件。
+- 版式参考了 [petargyurov/virtual-bookshelf](https://github.com/petargyurov/virtual-bookshelf) 的书脊抽出效果和 [wustep/bookshelf](https://github.com/wustep/bookshelf) 的书籍字段组织；实现是本仓库自己的 HTML/CSS/JS。
 
 ## 软导航与全局音乐
 
@@ -93,14 +125,14 @@ build_blog.py  ──读取 src/*.css / src/*.js──▶  site/
 
 ## 媒体与音乐
 
-- `build_blog.py` 扫描 `content/post` 下的 PDF，单文件 ≤10MB 时复制到 `site/assets/files/pdf/`，并生成 `资料库/index.html`。
-- 超过 10MB 的 PDF 只显示“本地”卡片，不复制、不部署；这是 GitHub Pages 体积限制下的取舍。
+- 资料库页面已下线；PDF 不再批量复制到站点。只有 `assets/shelf/books.json` 里显式标记 `"online": true` 且 ≤10MB 的书，才会由 `copy_pdf()` 复制到 `site/assets/files/pdf/`。
+- 其余书架 PDF 只留在本地，详情弹层提供路径复制；这是 GitHub Pages 体积限制下的取舍。
 - 文章图片由 `src/media.js` 接管：点击打开全屏弹层，Esc / 点击背景关闭。
 - 音乐播放器读取 `music/playlist.json`，构建时把 `music/` 复制到 `site/assets/music/`。
 - 播放模式（顺序/随机/单曲循环）保存在 localStorage；悬浮歌词由 `.lrc` 时间轴驱动，拖动位置也保存在 localStorage。
 - 播放器在每页都是独立卡片；软导航时 `<audio>` 节点不重建，整页刷新时用 `sessionStorage` 恢复曲目、进度和播放状态。
 - 顺序播放到最后一首后会回到第一首，随机与单曲循环分别保持各自行为。
-- 首页名言从 `content/post/阅读经历/书籍资料/名人名言.md` 读取，每行格式 `- 句子｜作者`；`src/quotes.js` 用当前分钟 + 随机数抽取，按钮可立即换一句。
+- 首页名言从 `content/post/01-书架/名人名言.md` 读取，每行格式 `- 句子｜作者`；`src/quotes.js` 用当前分钟 + 随机数抽取，按钮可立即换一句。
 
 ## 任务状态与管理员模式
 

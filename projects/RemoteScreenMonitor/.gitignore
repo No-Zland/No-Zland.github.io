@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+captures/
+dist/
+build/
+*.spec
+benchmark.json
+client.log
+server.log
+config.json

@@ -1,0 +1,14 @@
+{
+  "server": "192.168.1.10",
+  "port": 10062,
+  "token": "CHANGE-ME",
+  "name": "",
+  "simulate": false,
+  "allow_input": true,
+  "allow_power": true,
+  "allow_network": true,
+  "view_fps": 15,
+  "view_quality": 75,
+  "view_width": 1280,
+  "region": null
+}
