@@ -36,7 +36,7 @@ build_blog.py  ──读取 src/*.css / src/*.js──▶  site/
             └─ 阅读页（一篇文章一页；左侧目录 + 上一篇/下一篇）
 ```
 
-板块是 **`content/post` 的顶层物理目录**，板块下的子目录就是分类。当前 15 个发布板块：
+板块是 **`content/post` 的顶层物理目录**，板块下的子目录就是分类。当前 21 个发布板块：
 
 | 目录 | 对外标题 | 版式 |
 | --- | --- | --- |
@@ -44,23 +44,29 @@ build_blog.py  ──读取 src/*.css / src/*.js──▶  site/
 | `01-书架` | 书架 | `shelf` |
 | `01-题库` | 题库 | `cards` |
 | `02-复盘与杂谈` | 复盘与杂谈 | `timeline` |
-| `03-基于C++的数据结构与算法学习` | C++ 数据结构与算法 | `skilltree` |
-| `04-基于C语言的单片机学习` | C 语言与单片机 | `cards` |
-| `05-基于OpenHarmony的HARK3568HA` | OpenHarmony 与 HARK3568HA | `cards` |
-| `06-通信协议` | 通信协议 | `cards` |
+| `03-基于 C++ 的 数据结构与算法学习` | C++ 数据结构与算法 | `skilltree` |
+| `04-基于 C语言 的 单片机开发` | C 语言与单片机 | `cards` |
+| `05-基于 OpenHarmony 的 SC-RK3568HA` | OpenHarmony 与 SC-RK3568HA | `cards` |
+| `06-通信协议系统学习` | 通信协议系统学习 | `cards` |
 | `07-数字电路` | 数字电路 | `cards` |
 | `08-编译原理` | 编译原理 | `cards` |
 | `09-网络安全` | 网络安全 | `cards` |
 | `10-数据库` | 数据库 | `cards` |
 | `11-计算机网络` | 计算机网络 | `cards` |
 | `12-基于Android Studio的安卓应用开发` | Android 应用开发 | `cards` |
+| `13-能源经济、统计建模` | 能源经济与统计建模 | `cards` |
+| `14-Git` | Git | `cards` |
+| `15-服务器` | 服务器 | `cards` |
+| `16-Markdown语法` | Markdown 语法 | `cards` |
+| `17-OS` | 操作系统 | `cards` |
+| `OS` | OS 竞赛 | `cards` |
 | `科研训练` | 科研训练 | `cards` |
 
 `00-导航`（MOC/模板）进 `SKIP_DIRS` 不发布。`build_blog.py` 的 `SECTION_SPECS` 只负责标题、描述、颜色和板块页版式（`skilltree` / `timeline` / `gallery` / `shelf` / `cards` / `map`）：
 
 ```python
 {
-    "slug": "03-基于C++的数据结构与算法学习",
+    "slug": "03-基于 C++ 的 数据结构与算法学习",
     "title": "C++ 数据结构与算法",
     "desc": "...",
     "color": "#2563eb",
